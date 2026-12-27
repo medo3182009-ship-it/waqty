@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وقتي | تنظيم المذاكرة</title><meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#f3efff;color:#3b0764;min-height:100vh}
+header{background:linear-gradient(135deg,#7c3aed,#c084fc);color:#fff;padding:22px 18px;border-radius:0 0 26px 26px;text-align:center}
+header h1{margin:0;font-size:32px}header p{margin:6px 0 0;opacity:.92}
+main{padding:16px 14px 170px;max-width:640px;margin:auto}
+.card{background:#fff;border:1px solid #e9d5ff;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 4px 18px #7c3aed14}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #ddd6fe;border-radius:13px;background:#faf5ff;color:#3b0764}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer;margin:6px 0}
+.btn.alt{background:#ede9fe;color:#6d28d9}.small{padding:8px 12px;border:0;border-radius:10px;background:#ede9fe;color:#6d28d9;font-weight:700}
+.del{background:#fde8e8;color:#b3261e}.muted{color:#7e6a9e}.badge{background:#ede9fe;color:#6d28d9;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.row{display:flex;gap:8px}.row>*{flex:1}progress{width:100%;height:14px;accent-color:#7c3aed}
+section{display:none}section.on{display:block}
+nav{position:fixed;bottom:58px;left:0;right:0;background:#fff;border-top:1px solid #e9d5ff;display:flex;overflow-x:auto;z-index:9;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px #7c3aed18}
+nav button{flex:1 0 68px;background:none;border:0;padding:10px 4px;color:#7e6a9e;font-weight:700}nav button span{display:block;font-size:21px}
+nav button.on{color:#7c3aed;background:#f5f3ff}
+.timer{font-size:64px;font-weight:900;text-align:center;color:#6d28d9;direction:ltr;margin:10px 0}
+.task{display:flex;gap:10px;align-items:flex-start}.task input{width:auto;margin-top:4px}.done{text-decoration:line-through;opacity:.55}
+.prayer{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid #f3e8ff}
+.prayer.next{background:#f5f3ff;border-radius:12px;padding:11px}
+.dhikr{line-height:1.9}.count{font-size:22px;font-weight:900;color:#7c3aed}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.chips button{flex:0 0 auto}
+.chips button.on{background:#7c3aed;color:#fff}
+</style></head><body>
+<header><h1>💜 وقتي</h1><p>جدول مذاكرة · مؤقت · مهام · صلاة · أذكار</p></header>
+<main>
+<section id="home" class="on"><div class="card"><h2>أهلًا بيكي 🌸</h2><div id="summary"></div></div>
+<div class="card"><h3>🕌 الصلاة الجاية</h3><div id="nextPrayer">جاري تحميل المواقيت...</div></div>
+<div class="card"><h3>✅ مهام النهارده</h3><div id="todayTasks"></div></div></section>
+
+<section id="sched"><div class="card"><h2>📅 جدول المذاكرة</h2><form id="tf">
+<input id="tTitle" placeholder="هتذاكري إيه؟" required>
+<input id="tSubject" placeholder="المادة" required>
+<label>التاريخ<input id="tDate" type="date" required></label>
+<div class="row"><label>الساعة<input id="tTime" type="time"></label>
+<label>المدة بالدقايق<input id="tDur" type="number" min="5" max="600" value="45"></label></div>
+<button class="btn">إضافة للجدول</button></form></div><div id="taskList"></div></section>
+
+<section id="timerSec"><div class="card"><h2>⏱️ مؤقت التركيز</h2>
+<select id="timerSubject"><option>مذاكرة عامة</option></select>
+<div class="row"><button class="btn alt" onclick="setTimer(25)">25 دقيقة</button>
+<button class="btn alt" onclick="setTimer(45)">45 دقيقة</button>
+<button class="btn alt" onclick="setTimer(5)">راحة 5</button></div>
+<div class="timer" id="clock">25:00</div>
+<div class="row"><button class="btn" id="startBtn">▶️ ابدأ</button>
+<button class="btn alt" id="pauseBtn">⏸️ وقّف</button>
+<button class="btn alt" id="resetBtn">↺ من الأول</button></div>
+<p class="muted" id="timerMsg"></p></div>
+<div class="card"><h3>📊 جلسات التركيز</h3><div id="sessions"></div></div></section>
+
+<section id="prayerSec"><div class="card"><h2>🕌 مواقيت الصلاة</h2>
+<p class="muted">شبين الكوم، مصر</p><div id="prayers">جاري تحميل المواقيت...</div></div></section>
+
+<section id="azkarSec"><div class="card"><h2>🤲 الأذكار</h2>
+<div class="chips" id="azkarChips"></div><div id="azkarList"></div></div></section>
+</main>
+<nav>
+<button data-tab="home" class="on"><span>🏠</span>الرئيسية</button>
+<button data-tab="sched"><span>📅</span>الجدول</button>
+<button data-tab="timerSec"><span>⏱️</span>المؤقت</button>
+<button data-tab="prayerSec"><span>🕌</span>الصلاة</button>
+<button data-tab="azkarSec"><span>🤲</span>الأذكار</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tasks=[],sessions=[],prayerDone={},azkarCounts={};
+try{tasks=JSON.parse(localStorage.waqty_tasks||'[]');sessions=JSON.parse(localStorage.waqty_sessions||'[]');
+prayerDone=JSON.parse(localStorage.waqty_prayer||'{}');azkarCounts=JSON.parse(localStorage.waqty_azkar||'{}')}catch(e){}
+const save=()=>{localStorage.waqty_tasks=JSON.stringify(tasks);localStorage.waqty_sessions=JSON.stringify(sessions);
+localStorage.waqty_prayer=JSON.stringify(prayerDone);localStorage.waqty_azkar=JSON.stringify(azkarCounts)};
+const today=()=>new Date().toISOString().slice(0,10);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+ $(b.dataset.tab).classList.add('on');b.classList.add('on');window.scrollTo(0,0)});
+$('tDate').value=today();
+function taskHTML(t){return '<div class="card task"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')">'
+ +'<div style="flex:1"><b class="'+(t.done?'done':'')+'">'+esc(t.title)+'</b> <span class="badge">'+esc(t.subject)+'</span>'
+ +'<p class="muted">📅 '+esc(t.date)+(t.time?' · 🕐 '+esc(t.time):'')+' · ⏱️ '+t.dur+' دقيقة</p></div>'
+ +'<button class="small del" onclick="delTask('+t.id+')">🗑️</button></div>'}
+window.toggleTask=id=>{let t=tasks.find(x=>x.id===id);t.done=!t.done;save();render()};
+window.delTask=id=>{if(confirm('حذف المهمة دي؟')){tasks=tasks.filter(x=>x.id!==id);save();render()}};
+$('tf').onsubmit=e=>{e.preventDefault();
+ tasks.push({id:Date.now(),title:$('tTitle').value.trim(),subject:$('tSubject').value.trim(),date:$('tDate').value,time:$('tTime').value,dur:Number($('tDur').value)||45,done:false});
+ save();e.target.reset();$('tDate').value=today();$('tDur').value=45;render();alert('اتضافت للجدول ✅')};
+function render(){
+ let sorted=[...tasks].sort((a,b)=>String(a.date+a.time).localeCompare(String(b.date+b.time)));
+ $('taskList').innerHTML=sorted.map(taskHTML).join('')||'<div class="card muted">لسه مفيش مهام، أضيفي أول مهمة فوق 🌸</div>';
+ let tt=sorted.filter(t=>t.date===today());
+ $('todayTasks').innerHTML=tt.length?tt.map(t=>'<p>'+(t.done?'✅':'⬜')+' <b>'+esc(t.title)+'</b> <span class="badge">'+esc(t.subject)+'</span></p>').join(''):'<p class="muted">مفيش مهام النهارده، يومك فاضي 🌸</p>';
+ let done=tasks.filter(t=>t.done).length,mins=sessions.reduce((s,x)=>s+x.minutes,0);
+ $('summary').innerHTML='<p>✅ خلصتي <b>'+done+'</b> من <b>'+tasks.length+'</b> مهمة</p><progress max="100" value="'+(tasks.length?done/tasks.length*100:0)+'"></progress>'
+ +'<p>⏱️ وقت التركيز الكلي: <b>'+mins+'</b> دقيقة في <b>'+sessions.length+'</b> جلسة</p>';
+ let subjects=[...new Set(tasks.map(t=>t.subject))];
+ $('timerSubject').innerHTML='<option>مذاكرة عامة</option>'+subjects.map(s=>'<option>'+esc(s)+'</option>').join('');
+ $('sessions').innerHTML=sessions.slice().reverse().slice(0,10).map(s=>'<p>📚 <b>'+esc(s.subject)+'</b> · '+s.minutes+' دقيقة · '+esc(s.date)+'</p>').join('')||'<p class="muted">لسه مفيش جلسات تركيز</p>';
+}
+// Timer
+let total=25*60,left=total,int=null;
+function drawClock(){$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')}
+window.setTimer=m=>{clearInterval(int);int=null;total=left=m*60;drawClock();$('timerMsg').textContent=''};
+$('startBtn').onclick=()=>{if(int)return;int=setInterval(()=>{left--;drawClock();
+ if(left<=0){clearInterval(int);int=null;
+  if(total>5*60){sessions.push({subject:$('timerSubject').value,minutes:Math.round(total/60),date:today()});save();render()}
+  $('timerMsg').textContent='خلصت الجلسة، برافو عليكي 🎉';try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ }},1000)};
+$('pauseBtn').onclick=()=>{clearInterval(int);int=null};
+$('resetBtn').onclick=()=>{clearInterval(int);int=null;left=total;drawClock()};
+// Prayer
+const prayerNames=[['Fajr','الفجر','🌅'],['Dhuhr','الظهر','☀️'],['Asr','العصر','🌤️'],['Maghrib','المغرب','🌇'],['Isha','العشاء','🌙']];
+let timings=null;
+function fmt(t){let[h,m]=t.split(':').map(Number);let ap=h>=12?'م':'ص';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
+function renderPrayers(){
+ if(!timings)return;
+ let now=new Date(),mins=now.getHours()*60+now.getMinutes(),next=null;
+ prayerNames.forEach(([k])=>{let[h,m]=timings[k].split(':').map(Number);if(!next&&h*60+m>mins)next=[k,h*60+m]});
+ $('prayers').innerHTML=prayerNames.map(([k,n,ic])=>{
+  let key=today()+'-'+k;
+  return '<div class="prayer'+(next&&next[0]===k?' next':'')+'"><span>'+ic+' <b>'+n+'</b>'+(next&&next[0]===k?' <span class="badge">الجاية</span>':'')+'</span>'
+  +'<span><b>'+fmt(timings[k])+'</b> <input type="checkbox" style="width:auto" '+(prayerDone[key]?'checked':'')+' onchange="togglePrayer(\''+key+'\')"></span></div>'}).join('');
+ if(next){let d=next[1]-mins,n=prayerNames.find(p=>p[0]===next[0])[1];
+  $('nextPrayer').innerHTML='<p style="font-size:20px"><b>'+n+'</b> الساعة <b>'+fmt(timings[next[0]])+'</b></p><p class="muted">فاضل '+(d>=60?Math.floor(d/60)+' ساعة و '+(d%60)+' دقيقة':d+' دقيقة')+'</p>'}
+ else $('nextPrayer').innerHTML='<p>خلصت صلوات النهارده، الفجر بكره 🌅</p>';
+}
+window.togglePrayer=key=>{prayerDone[key]=!prayerDone[key];save()};
+fetch('https://api.aladhan.com/v1/timingsByCity?city=Shebin%20El%20Kom&country=Egypt&method=5')
+ .then(r=>r.json()).then(d=>{timings=d.data.timings;renderPrayers()})
+ .catch(()=>{$('prayers').innerHTML='<p class="muted">مش عارف أجيب المواقيت، اتأكدي من النت وافتحي التطبيق تاني</p>';$('nextPrayer').textContent='المواقيت مش متاحة دلوقتي'});
+setInterval(renderPrayers,60000);
+// Azkar
+const AZKAR={
+ morning:{label:'🌅 الصباح',items:[
+  ['آية الكرسي: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',1],
+  ['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],
+  ['اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور',1],
+  ['رضيت بالله ربًا وبالإسلام دينًا وبمحمد صلى الله عليه وسلم نبيًا',3],
+  ['سبحان الله وبحمده',100],['أستغفر الله وأتوب إليه',100],
+  ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',10]]},
+ evening:{label:'🌙 المساء',items:[
+  ['آية الكرسي: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',1],
+  ['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],
+  ['اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير',1],
+  ['رضيت بالله ربًا وبالإسلام دينًا وبمحمد صلى الله عليه وسلم نبيًا',3],
+  ['أعوذ بكلمات الله التامات من شر ما خلق',3],
+  ['سبحان الله وبحمده',100],['أستغفر الله وأتوب إليه',100]]},
+ prayer:{label:'🕌 بعد الصلاة',items:[
+  ['أستغفر الله',3],
+  ['اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام',1],
+  ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1],
+  ['سبحان الله',33],['الحمد لله',33],['الله أكبر',33],
+  ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',1]]},
+ sleep:{label:'😴 النوم',items:[
+  ['باسمك اللهم أموت وأحيا',1],
+  ['اللهم قني عذابك يوم تبعث عبادك',3],
+  ['سبحان الله',33],['الحمد لله',33],['الله أكبر',34],
+  ['آية الكرسي: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ',1]]}
+};
+let azkarCat='morning';
+function renderAzkar(){
+ $('azkarChips').innerHTML=Object.entries(AZKAR).map(([k,v])=>
+  '<button class="small'+(k===azkarCat?' on':'')+'" onclick="setAzkar(\''+k+'\')">'+v.label+'</button>').join('');
+ $('azkarList').innerHTML=AZKAR[azkarCat].items.map((it,i)=>{
+  let key=today()+'-'+azkarCat+'-'+i,c=azkarCounts[key]||0,done=c>=it[1];
+  return '<div class="card dhikr"><p>'+esc(it[0])+'</p>'
+  +'<div class="row" style="align-items:center"><span class="count">'+c+' / '+it[1]+'</span>'
+  +'<button class="btn" '+(done?'disabled style="opacity:.5"':'')+' onclick="countAzkar(\''+key+'\','+it[1]+')">'+(done?'خلص ✅':'عدّي 🤲')+'</button></div></div>'}).join('')
+  +'<button class="btn alt" onclick="resetAzkar()">↺ ابدأي الأذكار دي من الأول</button>';
+}
+window.setAzkar=k=>{azkarCat=k;renderAzkar()};
+window.countAzkar=(key,max)=>{azkarCounts[key]=Math.min(max,(azkarCounts[key]||0)+1);save();renderAzkar();
+ try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
+window.resetAzkar=()=>{AZKAR[azkarCat].items.forEach((_,i)=>delete azkarCounts[today()+'-'+azkarCat+'-'+i]);save();renderAzkar()};
+render();drawClock();renderAzkar();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
